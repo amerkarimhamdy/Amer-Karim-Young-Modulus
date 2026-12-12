@@ -23,7 +23,8 @@ table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
 th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
 td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
 .err{color:var(--warn);font-weight:600}
-.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate}
 footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
 </style>
 <header>
@@ -37,7 +38,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
     <div><label for="F">القوة (N)</label><input id="F" value="100"></div>
     <div><label for="d">القطر (mm)</label><input id="d" value="1"></div>
     <div><label for="L">الطول الأصلي (m)</label><input id="L" value="2"></div>
-    <div><label for="x">الاستطالة (mm)</label><input id="x" value="0.5"></div>
+    <div><label for="x">الاستطالة (mm)</label><input id="x" value="1.27"></div>
   </div>
   <p style="margin-top:12px"><button onclick="runWire()">احسب</button></p>
   <div id="wout"></div>
@@ -99,7 +100,7 @@ function runWire(){
     document.getElementById('wout').innerHTML='<table>'+
       row('المساحة (m²)',sci(A))+row('الإجهاد (Pa)',sci(s))+
       row('الانفعال',sci(n))+'</table>'+
-      '<div class="big">E = '+YoungModulus.toGigapascals(E).toFixed(2)+' GPa</div>';
+      '<div class="big"><span class="ltr">E = '+YoungModulus.toGigapascals(E).toFixed(2)+' GPa</span></div>';
   }catch(e){fail('wout',e);}
 }
 
@@ -107,7 +108,7 @@ function runExt(){
   try{
     var A=YoungModulus.areaFromDiameter(num('d2')/1000);
     var x=YoungModulus.extension(num('F2'),num('L2'),A,num('E2')*1e9);
-    document.getElementById('eout').innerHTML='<div class="big">الاستطالة = '+(x*1000).toFixed(6)+' mm</div>';
+    document.getElementById('eout').innerHTML='<div class="big">الاستطالة = <span class="ltr">'+(x*1000).toFixed(6)+' mm</span></div>';
   }catch(e){fail('eout',e);}
 }
 
