@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-young-modulus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Young modulus by Amer Karim: stress, strain and the modulus of a stretched wire, the extension under a load, the energy stored, and the modulus from a load-extension table",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

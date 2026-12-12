@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Young Modulus</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,textarea,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;min-height:90px}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Young Modulus</h1>
+  <p>الإجهاد والانفعال ومعامل يونج لسلك مشدود، والاستطالة تحت حمل، والطاقة المخزونة</p>
+</header>
+<main>
+<section>
+  <h2>1) سلك: الإجهاد والانفعال ومعامل يونج</h2>
+  <div class="grid">
+    <div><label for="F">القوة (N)</label><input id="F" value="100"></div>
+    <div><label for="d">القطر (mm)</label><input id="d" value="1"></div>
+    <div><label for="L">الطول الأصلي (m)</label><input id="L" value="2"></div>
+    <div><label for="x">الاستطالة (mm)</label><input id="x" value="0.5"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runWire()">احسب</button></p>
+  <div id="wout"></div>
+</section>
+
+<section>
+  <h2>2) الاستطالة تحت حمل تاني</h2>
+  <div class="grid">
+    <div><label for="F2">القوة (N)</label><input id="F2" value="200"></div>
+    <div><label for="E2">معامل يونج (GPa)</label><input id="E2" value="200"></div>
+    <div><label for="L2">الطول (m)</label><input id="L2" value="2"></div>
+    <div><label for="d2">القطر (mm)</label><input id="d2" value="1"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runExt()">احسب</button></p>
+  <div id="eout"></div>
+</section>
+
+<section>
+  <h2>3) الطاقة المخزونة وكثافة الطاقة</h2>
+  <div class="grid">
+    <div><label for="Fe">القوة (N)</label><input id="Fe" value="100"></div>
+    <div><label for="xe">الاستطالة (mm)</label><input id="xe" value="0.5"></div>
+    <div><label for="sg">الإجهاد (MPa)</label><input id="sg" value="50"></div>
+    <div><label for="sn">الانفعال</label><input id="sn" value="0.00025"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runEnergy()">احسب</button></p>
+  <div id="enout"></div>
+</section>
+
+<section>
+  <h2>4) معامل يونج من جدول حمل واستطالة</h2>
+  <div class="grid">
+    <div><label for="Lt">الطول (m)</label><input id="Lt" value="2"></div>
+    <div><label for="dt">القطر (mm)</label><input id="dt" value="1"></div>
+  </div>
+  <p style="margin-top:10px"><label for="table">كل سطر: الحمل (N) ثم فاصلة ثم الاستطالة (mm)</label>
+    <textarea id="table">0, 0
+25, 0.125
+50, 0.25
+100, 0.5</textarea></p>
+  <p style="margin-top:12px"><button onclick="runTable()">احسب</button></p>
+  <div id="tout"></div>
+</section>
+<footer>Amer Karim · معامل يونج · كل رقم من lib.js نفسه اللي الاختبارات بتشتغل عليه</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function num(id){return Number(document.getElementById(id).value);}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function sci(v){return Number(v).toExponential(4);}
+function row(t,v){return '<tr><th>'+t+'</th><td class="num">'+v+'</td></tr>';}
+
+function runWire(){
+  try{
+    var A=YoungModulus.areaFromDiameter(num('d')/1000);
+    var s=YoungModulus.stress(num('F'),A);
+    var n=YoungModulus.strain(num('x')/1000,num('L'));
+    var E=YoungModulus.youngModulus(num('F'),A,num('L'),num('x')/1000);
+    document.getElementById('wout').innerHTML='<table>'+
+      row('المساحة (m²)',sci(A))+row('الإجهاد (Pa)',sci(s))+
+      row('الانفعال',sci(n))+'</table>'+
+      '<div class="big">E = '+YoungModulus.toGigapascals(E).toFixed(2)+' GPa</div>';
+  }catch(e){fail('wout',e);}
+}
+
+function runExt(){
+  try{
+    var A=YoungModulus.areaFromDiameter(num('d2')/1000);
+    var x=YoungModulus.extension(num('F2'),num('L2'),A,num('E2')*1e9);
+    document.getElementById('eout').innerHTML='<div class="big">الاستطالة = '+(x*1000).toFixed(6)+' mm</div>';
+  }catch(e){fail('eout',e);}
+}
+
+function runEnergy(){
+  try{
+    var e=YoungModulus.energyStored(num('Fe'),num('xe')/1000);
+    var u=YoungModulus.energyDensity(num('sg')*1e6,num('sn'));
+    document.getElementById('enout').innerHTML='<table>'+
+      row('الطاقة (J)',e.toFixed(6))+row('كثافة الطاقة (J/m³)',u.toFixed(2))+'</table>';
+  }catch(e){fail('enout',e);}
+}
+
+function runTable(){
+  try{
+    var pts=document.getElementById('table').value.trim().split('\n').filter(function(l){return l.trim();}).map(function(l){
+      var p=l.split(',');
+      return [Number(p[0]), Number(p[1])/1000];
+    });
+    var A=YoungModulus.areaFromDiameter(num('dt')/1000);
+    var fit=YoungModulus.modulusFromTable(pts,num('Lt'),A);
+    document.getElementById('tout').innerHTML='<table>'+
+      row('ميل الخط (N/m)',fit.gradient.toFixed(2))+
+      row('معامل يونج (GPa)',YoungModulus.toGigapascals(fit.modulus).toFixed(2))+'</table>';
+  }catch(e){fail('tout',e);}
+}
+</script>
+</html>
